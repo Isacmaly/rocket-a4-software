@@ -1,11 +1,9 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdint.h>
+#include <stdint.h> //HE QUITADO 2 LIBRERIAS QUE BUENO, no se usaban ngl
 
 #include "App/estimador.h"
 #include "App/flight_sm.h"
-#include "Drivers/sensor_hub.h"
+#include "App/sensor_hub.h"" //Localizacion arreglada huh
 
 int main(void)
 {
@@ -66,7 +64,8 @@ int main(void)
         }
 
         uint32_t tiempo_ms = (uint32_t)(tiempo_s * 1000.0f);
-        float dt = 0.01f; // Frecuencia base de la IMU (100 Hz = 0.01 s por fila)
+        float dt; // Frecuencia base de la IMU (100 Hz = 0.01 s por fila)
+        dt = tiempo_s - tiempo_anterior; //Creo que esta es una mejor definicion de diferencial de tiempo, ya que no es un valor fijo, si no que varia acorde al csv.
 
         /*
          * RELACIÓN DE FRECUENCIAS 4:1 (SPI vs I2C):
@@ -76,7 +75,7 @@ int main(void)
 
         contador_muestras++;
 
-        if (contador_muestras == 1 || (contador_muestras % 4 == 0))
+        if (((contador_muestras - 1) % 4 == 0)) //ESTA CALCULADO PARA 25Hz EXACTOS OJO
         {
             altitud_retenida = altitud_csv; // Nueva lectura del barómetro
         }
